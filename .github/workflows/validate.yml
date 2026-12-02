@@ -1,0 +1,17 @@
+name: Validate benchmark contracts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+      - run: |
+          for dataset in retail manufacturing logistics subscription wholesale; do
+            python3 -m lumen_bench validate "$dataset" || exit $?
+          done
+      - run: |
+          python3 -m lumen_bench package-release --output build/release-v1
+          (cd build/release-v1 && sha256sum -c ../../contracts/release-v1.sha256)
